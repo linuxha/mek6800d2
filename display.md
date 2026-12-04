@@ -1,84 +1,73 @@
-# Nuevo Módulo de Teclado/Display
+# New Keyboard/Display Module
 
-El diseño original del módulo del teclado se especifica en el manual de uso del kit. A modo de prueba, se decidió utilizar una placa de prototipo de 9x15cm. A continuación se incluye una reproducción del plano esquemático del módulo suministrado por Motorola:
+The original design for the keyboard module is specified in the kit's user manual. For testing purposes, it was decided to use a 9x15 cm prototyping board. A reproduction of the module's schematic diagram, as provided by Motorola, is included below:
 
 <div align="center"><img src="https://github.com/user-attachments/assets/02cda631-f32b-4b5f-a14f-8a907f605bf4" style="width:75%;height:75%;text-align:center;"></img></div>
 
-La figura anterior puede dividirse en dos grandes secciones funcionales. La primera ocupa la parte superior del plano y corresponde con la interfaz del kit con el teclado y los módulos de 7 segmentos. La parte inferior del esquema corresponde a la conexión con un grabador de cassette para almacenamiento de la información.
+The figure above can be divided into two main functional sections. The first occupies the upper part of the diagram and corresponds to the kit's interface with the keyboard and the 7-segment display modules. The lower part of the schematic corresponds to the connection for a cassette recorder used for data storage.
 
-Se optó por eliminar completamente la sección encargada de la comunicación con el grabador, reduciendo el circuito a la mitad. Analizando el circuito resultante, puede observarse que, aunque parezca que aun se tiene gran cantidad de componentes, la funcionalidad es simple y puede seguir simplificándose.
+It was decided to completely remove the section responsible for communication with the recorder, effectively reducing the circuit by half. Upon analyzing the resulting circuit, it can be seen that—although it may still appear to contain a large number of components—the functionality is simple and can be simplified further.
 
-## Control de 7 segmentos
+## 7-Segment Control
 
-Cada uno de los segmentos es activado/desactivado por una señal lógica proveniente del puerto A del integrado U21 (MC6820) en el módulo de MPU. Por razones de protección del circuito, se utiliza un circuito sencillo basado en un transistor PNP (MPS2907) y tres resistores: uno de _pull-up_ de 10kΩ, uno de 4.7kΩ en la base, y otro de 68Ω a la salida, para protección del LED dentro del segmento. En la siguiente figura se muestra esta sección del esquemático:
+Each segment is activated or deactivated by a logic signal originating from Port A of the U21 integrated circuit (MC6820) on the MPU module. To protect the circuit, a simple design is used, consisting of a PNP transistor (MPS2907) and three resistors: a 10kΩ pull-up resistor, a 4.7kΩ resistor at the base, and a 68Ω resistor at the output to protect the LED within the segment. The following figure shows this section of the schematic:
 
 <div align="center"><img src="https://github.com/user-attachments/assets/406c6c79-e567-4944-a781-c2e0905fa1b6" style="width:20%;height:20%;text-align:center;"></img></div>
 
-Para analizar el funcionamiento de este circuito se recurre al manual de uso del kit. Al final del listado de JBUG (pág. A1-14) se incluye la definición de los patrones de 7 segmentos para cada uno de los dígitos 0..F, resumidos en la siguiente figura:
+To analyze the operation of this circuit, we refer to the kit's user manual. At the end of the JBUG listing (page A1-14), the definitions for the 7-segment patterns for each digit (0–F) are provided; these are summarized in the figure below:
 
 <div align="center"><img src="https://github.com/user-attachments/assets/767abb83-e3bd-4341-ba4f-3c2399e581d1" style="width:70%;height:70%;text-align:center;"></img></div>
 
-Es fácil ver que los patrones binarios están "invertidos" frente a lo observado en el display. Esto se debe a que el módulo de teclado emplea display de tipo cátodo común, en los que se selecciona un dígito con un nivel lógico bajo en la entrada `CC` y se selecciona cada segmento colocando la entrada correspondiente en un nivel lógico alto. De esto se deduce que los circuitos de control con transistores PNP actúan como inversores lógicos.
+It is easy to see that the binary patterns are "inverted" relative to what is observed on the display. This is because the keypad module uses common-cathode displays, where a digit is selected by applying a logic-low level to the `CC` input, and individual segments are selected by setting their corresponding inputs to a logic-high level. It follows that the control circuits using PNP transistors act as logic inverters.
 
-Un circuito integrado TTL que cumple con esta funcionalidad es el 74240, un buffer/driver inversor de 8 bits. Al ser de 8 bits, sobra un inversor. Esto podría verse como un "desperdicio" de transistores, aunque no es significativo frente al ahorro en cantidad de componentes, complejidad y tamaño del circuito final. Otra alternativa podría haber sido utilizar un 7404, seis inversores en un mismo paquete. Sin embargo, al requerirse 7, el último debería armarse usando un circuito como el sugerido por Motorola, lo que complejiza el diseño en el acotado espacio del que se dispone.
+A TTL integrated circuit that performs this function is the 74240, an 8-bit inverting buffer/driver. Since it is an 8-bit device, one inverter remains unused. While this could be considered a "waste" of transistors, it is insignificant when compared to the savings in terms of component count, complexity, and the overall size of the final circuit. Another alternative would have been to use a 7404, which contains six inverters in a single package. However, since 7 are required, the last one would need to be constructed using a circuit like the one suggested by Motorola, which adds complexity to the design given the limited space available.
 
-Asimismo, se cambiaron los resistores de protección de los LEDs con resistores de 180Ω, un valor recomendado para esta aplicación. Se omitieron los resistores de _pull-up_ para reducir la cantidad de componentes. El circuito resultante es como el de la siguiente figura:
+Additionally, the LED protection resistors were replaced with 180Ω resistors—a value recommended for this application. Pull-up resistors were omitted to reduce the component count. The resulting circuit is shown in the figure below:
 
 <div align="center"><img src="https://github.com/user-attachments/assets/a270863f-bf83-47ff-970e-6dba3eb1105e" style="width:70%;height:70%;text-align:center;"></img></div>
 
-Al circuito se le agregó un capacitor de desacople en la alimentación del 74240. Observar además que se emplearon módulos de display de 4 dígitos con una distribución de pines no estándar. Esto se debe a que se disponía de estos módulos al momento de la construcción de la placa. Al desconocerse las características específicas de este componente, se determinó la distribución de pines experimentalmente y se utilizó esta información para realizar las conexiones según el esquema anterior.
+A decoupling capacitor was added to the power supply line of the 74240 IC. It should also be noted that 4-digit display modules with a non-standard pinout were used; these were simply the modules available at the time the board was built. As the specific technical characteristics of these components were unknown, the pinout was determined experimentally, and this information was then used to establish the connections shown in the schematic above.
 
-## Selección de dígitos/filas del teclado
+## Digit/Keyboard Row Selection
 
-Para la selección de los dígitos y las filas del teclado, el diseño original utiliza tres integrados MC75452, cada uno compuesto por un par de puertas NAND diseñadas para el manejo de dispositivos. Notar que las compuertas conectan una de las entradas a un nivel lógico alto, conectando la otra al puerto B del componente U21 del módulo MPU. Recordando la tabla de verdad de una compuerta NAND, se ve que esta configuración funciona como inversor lógico:
+For the selection of digits and keyboard rows, the original design employs three MC75452 integrated circuits, each containing a pair of NAND gates designed for driving external devices. Note that for these gates, one input is tied to a logic high level, while the other is connected to Port B of component U21 on the MPU module. Looking at the truth table for a NAND gate, it can be seen that this configuration functions as a logic inverter:
 
 <div align="center"><img src="https://github.com/user-attachments/assets/05c9a0ef-90ff-431e-a25f-117a72350d42" style="width:20%;height:20%;text-align:center;"></img></div>
 
-Al ser seis los dígitos del display y las filas del teclado, se optó por reemplazar estos tres integrados por un único integrado 7404, que contiene seis inversores lógicos y sirve además como buffer para control de dispositivos sencillos como LEDs. Para reforzar el circuito podría usarse un 7406 en lugar del 7404. Este circuito es funcionalmente equivalente, pero soporta mayor corriente en la salida.
+Since there are six digits on the display and six rows on the keypad, it was decided to replace these three integrated circuits with a single 7404 IC, which contains six logic inverters and also serves as a buffer for controlling simple devices such as LEDs. To make the circuit more robust, a 7406 could be used instead of a 7404; it is functionally equivalent but supports higher output current.
 
-Al igual que con el 74240, se coloca un capacitor de desacople en la alimentación del 7404. Motorola recomienda un capacitor de 0.1µF por cada 3 circuitos integrados para desacople, pero se decidió colocar uno por cada integrado, al ser sólo tres. El circuito resultante es el de la siguiente figura:
+As with the 74240, a decoupling capacitor is placed on the power supply line for the 7404. Motorola recommends one 0.1µF decoupling capacitor for every three integrated circuits; however, since there are only three ICs in total, it was decided to use one capacitor for each IC. The resulting circuit is shown in the figure below:
 
 <div align="center"><img src="https://github.com/user-attachments/assets/8ef8e5e7-ff0a-4323-a7ae-90da92ab8ccf" style="width:85%;height:85%;text-align:center;"></img></div>
 
-Notar que se han omitido las teclas `P` y `L` en el esquemático. Estas sirven para los comandos de grabación y lectura de cassette, respectivamente. Al eliminarse dicha funcionalidad, se consideró apropiado eliminar las teclas correspondientes para evitar cualquier tipo de falla en el kit que pueda producirse al intentar interactuar con un periférico inexistente.
+Note that the `P` and `L` keys have been omitted from the schematic. These were used for cassette recording and reading commands, respectively. Since this functionality has been removed, it was deemed appropriate to also remove the corresponding keys to prevent any potential system errors that might arise from attempting to interact with a non-existent peripheral.
 
-## Selección de las columnas del teclado
+## Keypad Column Selection
 
-Para determinar la tecla que se presionó en un instante de tiempo dado, Motorola emplea un único circuito integrado del tipo MC14539. Este es un selector dual de 4-canales, es decir, permite seleccionar 1 de 4 entradas. Es funcionalmente equivalente al 74153. Se utilizó este último por ser más fácil de obtener. Se respetó el plano original en este caso:
+To determine which key is pressed at any given moment, Motorola uses a single MC14539 integrated circuit. This is a dual 4-channel selector—that is, it allows for the selection of one out of four inputs. It is functionally equivalent to the 74153; the latter was used here as it is easier to source. The original schematic was followed in this case:
 
 <div align="center"><img src="https://github.com/user-attachments/assets/b6bb7281-6ad2-4e2d-b49b-6cd74228d096" style="width:30%;height:30%;text-align:center;"></img></div>
 
-Ver que las conexiones de entrada del integrado son las cuatro columnas del teclado `COL1`, `COL2`, `COL3` y `COL4`, y el número de columna a leer, conectado a los terminales `PB6` y `PB7` del integrado U21 de la placa MPU. A este componente también se vincula la salida `Za`, el valor lógico presente en la columna seleccionada mediante `S0` y `S1`. La salida `Za` se conecta al pin `PA7` de U21. Por este motivo es que se deja `PA7` en bajo cuando se escribe el patrón de los dígitos para el display.
+Note that the input connections to the integrated circuit correspond to the four keyboard columns—`COL1`, `COL2`, `COL3`, and `COL4`—with the specific column to be read being determined by the signals connected to terminals `PB6` and `PB7` of integrated circuit U21 on the MPU board. Also linked to this component is the output `Za`, which represents the logic value present in the column selected via `S0` and `S1`. The `Za` output is connected to pin `PA7` of U21. This is why `PA7` is held low when writing the digit patterns for the display.
 
-## Implementación
+## Implementation
 
-Para implementar el teclado se decidió utilizar dos placas de circuito. La placa principal es el teclado y display, junto a la electrónica de soporte. Esta se conecta mediante un cable plano de 20 conductores a un módulo adaptador que permite conectar el teclado al MPU sin tener que utilizar el conector de borde de 50 pines propuesto por Motorola.
+To implement the keyboard, a two-board setup was chosen. The main board houses the keyboard and display, along with the necessary supporting electronics. It connects via a 20-conductor ribbon cable to an adapter module, which allows the keyboard to be interfaced with the MPU without requiring the 50-pin edge connector originally proposed by Motorola.
 
-La placa adaptadora se monta sobre el zócalo de U21 en el módulo MPU, y contiene un conector de 20 pines para el teclado. Esta misma conexión es la responsable de brindar alimentación al MPU: +5V y tierra. El adaptador posee un zócalo para un conector tipo Berg de 4 pines para brindar alimentación al MPU de forma más segura que a través de las conexiones de alimentación de U21. Esta placa se muestra en la siguiente figura:
+The adapter board mounts onto the U21 socket on the MPU module and includes a 20-pin connector for the keyboard. This same connection also provides power—+5V and ground—to the MPU. The adapter features a socket for a 4-pin Berg-style connector, offering a more secure way to supply power to the MPU than by using the power connections on U21 itself. This board is shown in the following figure:
 
 <div align="center"><img src="https://github.com/user-attachments/assets/b2f117d8-6fd7-49af-a511-35797e052f71" style="width:30%;height:30%;text-align:center;"></img></div>
 
-Se puede ver que el módulo adaptador se instala directamente en el zócalo reservado para el integrado MC6820, que a su vez se instala sobre el adaptador. Se puede apreciar también el cable plano que vincula el MPU con el teclado.
+It can be seen that the adapter module is installed directly into the socket reserved for the MC6820 integrated circuit, which is, in turn, installed onto the adapter. The ribbon cable connecting the MPU to the keypad is also visible.
 
-Respetando los planos de circuito explicados en las secciones anteriores se construyó un prototipo en una placa perforada de 9x15cm. El resultado se muestra en la siguiente figura:
+Following the circuit diagrams explained in the previous sections, a prototype was built on a 9x15 cm perforated board. The result is shown in the following figure:
 
 <div align="center"><img src="https://github.com/user-attachments/assets/e3570199-fadc-4905-a605-2bf2cd01ad07" style="width:30%;height:30%;text-align:center;"></img></div>
 
-## Prueba de Funcionamiento
+## Functional Test
 
-Para validar el diseño propuesto se conectan los componentes de la siguiente manera:
-- El módulo adaptador se conecta en la posición U21 del módulo MPU, con la conexión de alimentación siguiendo la dirección del interruptor de reset. Alternativamente, se puede conectar el MC6820 al adaptador, con el pin 1 hacia la conexión de alimentación. Luego se conecta el adaptador siguiendo la orientación original de U21.
-- El cable plano se conecta con el pin 1 (marcado en rojo) apuntando a la parte inferior de la placa, o bien tomando como guía el segundo círculo amarillo, o dejando la muezca del conector apuntando hacia el integrado MC6820.
-- La alimentación del MPU se conecta usando un cable de alimentación similar el de una disquetera de 3.5", con el cable rojo (+5V) más cercano al extremo izquierdo del módulo, o bien con la muezca del conector hacia arriba.
-- En la placa del teclado, se conecta el cable plano tal que el pin 1 apunte hacia la parte inferior del teclado, o bien siguiendo el círculo amarillo.
-- La alimentación del sistema completo se conecta al teclado de igual forma que la alimentación del MPU al adaptador. Se conecta la entrada (un cable similar al de una disquetera de 3.5") siguiendo el círculo amarillo, o bien sabiendo que el cable rojo (+5V) es el más alejado del LED de encendido.
-
-En la siguiente figura se muestra el sistema completo listo para iniciar las pruebas de funcionamiento:
-
-Para alimentar el kit completo se utiliza una fuente ATX estándar. De acuerdo con la documentación de Motorola, una fuente que proporcione +5V/6A es más que suficiente. Al alimentar el circuito y presionar `RESET`, se observó lo siguiente:
-
-El sistema muestra el prompt `-`, indicando que está listo para recibir comandos. Para hacer una prueba sencilla, se ingresó `E000 M`, para examinar el contenido de la posición de memoria `$E000`, el inicio de JBUG. Se ingresa `G` para pasar a la siguiente posición de memoria. Se ingresa `E` para volver al prompt.
-
-Siguiendo el listado de programa del manual, los primeros 10 bytes almacenados a partir de esa posición son `$08 $FF $A0 $1E $08 $FF $A0 $0A $B0 $A0`. En la siguiente figura se pueden ver capturas del display que muestran claramente los valores correctos:
-
-Notar que algunos patrones no se visualizan correctamente. Esto no es una falla en el display, pues los todos los segmentos funcionan. Se desconoce la causa de este problema, aunque se sospecha que esté relacionado con la elección de diseño de quitar los resistores de _pull-up_ relacionados a los segmentos.
+To validate the proposed design, the components are connected as follows:
+- The adapter module is connected at position U21 on the MPU module, with the power connection oriented toward the reset switch. Alternatively, the MC6820 can be connected to the adapter, with pin 1 facing the power connection. The adapter is then connected following the original orientation of U21.
+- The ribbon cable is connected with pin 1 (marked in red) pointing toward the bottom of the board; alternatively, you can use the second yellow circle as a guide, or ensure the notch on the connector is facing the MC6820 integrated circuit. - The MPU power supply is connected using a power cable similar to that of a 3.5" floppy disk drive, with the red wire (+5V) positioned toward the left end of the module, or with the connector's notch facing upward.
+- On the keyboard board, the ribbon cable should be connected so that pin 1 points toward the bottom of the keyboard, or by following the yellow circle.
+- The power supply for the entire system is connected to the keyboard in the same way.
