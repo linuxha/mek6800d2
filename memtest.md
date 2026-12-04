@@ -1,23 +1,23 @@
-# Prueba de Memoria
+# Memory Test
 
-El programa descrito por el siguiente diagrama de flujos realiza una simple prueba de la memoria RAM del kit. Se dejan los punteros de inicio y final almacenados en variables para que el operador pueda cambiarlos para realizar pruebas en diferentes rangos de direcciones. En este documento se asume el puntero inicial `$0000` y el final `$0200` para realizar una prueba en los 512 bytes de RAM incluidos en el kit estándar.
+The program described by the following flowchart performs a simple test of the kit's RAM. The start and end pointers are stored in variables, allowing the operator to modify them to test different address ranges. This document assumes a start pointer of `$0000` and an end pointer of `$0200` to test the 512 bytes of RAM included in the standard kit.
 
 <div align="center"><img src="https://github.com/user-attachments/assets/ae4fcadf-f04c-467e-bf97-36b8f5e9491e" style="width:30%;height:30%;text-align:center;"></img></div>
 
-El programa parte del puntero inicial. Copia este valor en el registro de índice `X` y lo utiliza para acceder a la memoria. Se almacena el valor `$00` en la posición indicada por `X`. Luego procede a leer este valor y compararlo con el valor del acumulador `A`. Si el valor coincide, se repite para el patrón `$FF`. Si se produce un error, se detiene el programa y se devuelve el control a JBUG.
+The program begins at the start pointer. It copies this value into index register `X` and uses it to access the memory. The value `$00` is stored at the location indicated by `X`. The program then reads this value back and compares it with the value in accumulator `A`. If the values ​​match, the process is repeated using the pattern `$FF`. If an error occurs, the program halts and returns control to JBUG.
 
-El control es devuelto a JBUG una vez realizada la prueba de memoria. Se puede consultar la dirección en la que terminó la prueba ingresando `M A026 G`. El primer byte de la dirección aparecerá en el display. Ingresar `G` para ver el segundo byte. En un kit sin fallas, las direcciones `ACTUAL` y `FIN` deberían ser iguales. Si el puntero de fin fuera diferente, puede utilizarse el mapa de memoria para identificar el circuito integrado donde se presenta la falla.
+Control is returned to JBUG once the memory test is complete. You can check the address where the test ended by entering `M A026 G`. The first byte of the address will appear on the display; enter `G` to view the second byte. In a fault-free kit, the `CURRENT` address and the `END` address should be identical. If the end pointer differs, the memory map can be used to identify the specific integrated circuit where the fault is located.
 
-El programa se ingresa de a un byte utilizando `M` a partir de la dirección de memoria `$A023` (datos) y `$A030` (programa). Por ejemplo, la primera instrucción, `LDX INICIO`, se ingresa con `A024 M FE G A0 G 24 G`. El comportamiento del kit será de la siguiente manera:
-- Se ingresa la dirección `$A024`, seguido del comando `M`
-- El display muestra la dirección `$A024`, junto a su valor (inicialmente desconocido)
-- Se ingresa el byte `$FE` (instrucción `LDX`), seguido de `G`. Esto escribe el valor `$FE` en `$A024` y pasa a la siguiente posición en la memoria
-- El display muestra la dirección `$A025`, junto a su valor
-- Se ingresa `$A0` (el primer byte de la dirección `INICIO`), seguido de `G`
-- El display muestra la dirección `$A026`, junto a su valor
-- Se ingresa `$24` (el segundo byte de `INICIO`), seguido de `G`
+The program is entered one byte at a time using the `M` command, starting at memory address `$A023` (for data) and `$A030` (for the program). For example, the first instruction, `LDX INICIO`, is entered using the sequence `A024 M FE G A0 G 24 G`. The kit’s behavior is as follows:
+- The address `$A024` is entered, followed by the command `M`.
+- The display shows the address `$A024` along with its value (initially unknown).
+- The byte `$FE` (the `LDX` instruction) is entered, followed by `G`. This writes the value `$FE` to address `$A024` and advances to the next memory location.
+- The display shows the address `$A025` along with its value.
+- The byte `$A0` (the first byte of the address `INICIO`) is entered, followed by `G`.
+- The display shows the address `$A026` along with its value.
+- The byte `$24` (the second byte of `INICIO`) is entered, followed by `G`.
 
-El programa completo se incluye a continuación, tanto en lenguaje de máquina MC6800 como en ensamblador, siguiendo la sintaxis detallada en el manual de usuario del kit.
+The complete program is provided below, in both MC6800 machine language and assembly language, following the syntax detailed in the kit’s user manual.
 
 ```
                 ;-----------------------------------
@@ -63,12 +63,12 @@ A04F  3F        FINPGM  SWI
                         END
 ```
 
-Se podrían colocar breakpoints para visualizar el funcionamiento del programa. Sin embargo, al utilizar la RAM de JBUG para almacenar el programa, la creación de breakpoints podría sobrescribir las variables del programa y el resultado del mismo sería incorrecto. Si se quisieran eliminar todos los breakpoints antes de ingresar el programa (y así asegurar que el kit no está utilizando esta zona de memoria), se puede ingresar `V` en el prompt `-`.
+Breakpoints could be set to observe the program's execution. However, since the program is stored in JBUG's RAM, creating breakpoints might overwrite program variables, leading to incorrect results. To clear all breakpoints before loading the program (ensuring the kit is not using that memory area), you can enter `V` at the `-` prompt.
 
-## Prueba Exhaustiva
-Se diseña otro algoritmo para verificar la integridad de la memoria. Utiliza código "dinámico" (self-modifying code) para ahorrar memoria. La funcionalidad es similar: se escribe un patrón en memoria, se lo vuelve a leer y, si no coincide, se detiene el programa. El algoritmo es más lento, pero verifica cada bit de cada una de las direcciones del rango dado.
+## Comprehensive Test
+Another algorithm is designed to verify memory integrity. It employs "dynamic" (self-modifying) code to conserve memory. The functionality is similar: a pattern is written to memory and then read back; if the values ​​do not match, the program halts. Although this algorithm is slower, it verifies every bit at every address within the specified range.
 
-Para ver el estado, validar que el contenido de `$A043` (puntero de fin) coincida con `$A033` (puntero de arranque _dinámico_).
+To check the status, verify that the content of `$A043` (the end pointer) matches that of `$A033` (the "dynamic" start pointer).
 
 ```
                 ;-----------------------------------
